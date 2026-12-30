@@ -7,7 +7,7 @@ def extract_voice_embedding(audio_file):
         from resemblyzer import VoiceEncoder, preprocess_wav
         audio, sr=sf.read(audio_file)
         if audio.ndim>1: audio=audio.mean(axis=1)
-        wav=preprocess_wav(audio,sr=sr)
+        wav=preprocess_wav(audio,source_sr=sr)
         if len(wav)<16000: raise ValueError("Please provide at least one second of audio.")
         encoder=VoiceEncoder()
         return encoder.embed_utterance(wav).astype(float).tolist()

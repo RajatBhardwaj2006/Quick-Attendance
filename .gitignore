@@ -1,54 +1,31 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyd
-.Python
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Environment variables and secrets
+# Secrets & environment variables
 .env
 .env.*
 !.env.example
-
-# Streamlit secrets
 .streamlit/secrets.toml
-!.streamlit/secrets.toml.example
+secrets.toml
+*.pem
+*.key
 
-# IDE
-.idea/
-.vscode/
-
-# Testing and cache
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Logs
-*.log
-logs/
-
-# Database files and backups
+# Local SQLite database (may contain user accounts & biometric data)
+data/*.db
+data/*.db-wal
+data/*.db-shm
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
-*.dump
-*.bak
 
-# Temporary files
-*.tmp
-*.temp
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
-
-# Build artifacts
-build/
-dist/
-
-# Local backups and duplicates
-QuickAttendance_Full/

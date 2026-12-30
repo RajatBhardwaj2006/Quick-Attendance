@@ -2,14 +2,14 @@
 
 <div align="center">
 
-![QuickAttendance Logo](src/assets/logo.png)
+<img src="src/assets/logo.png" alt="QuickAttendance Logo" width="120" />
 
 ### **Smart, Streamlined Classroom Attendance Management**
-*An AI-ready attendance platform built with Streamlit and Supabase (PostgreSQL).*
+*An AI-ready attendance platform built with Streamlit and local SQLite.*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.40%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-Local_SQL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Bcrypt](https://img.shields.io/badge/Security-Bcrypt_Hashing-4A90E2?style=for-the-badge)](https://github.com/pyca/bcrypt)
 [![Status](https://img.shields.io/badge/Status-Active_Development-brightgreen?style=for-the-badge)](#)
 
@@ -18,7 +18,7 @@
 [Architecture](#-system-architecture) •
 [Tech Stack](#-technology-stack) •
 [Installation](#-installation--quickstart) •
-[Supabase Setup](#-supabase-configuration) •
+[Database](#-local-sql-database) •
 [Security](#-security--privacy)
 
 </div>
@@ -27,31 +27,32 @@
 
 ## 📌 Overview
 
-**QuickAttendance** eliminates cumbersome manual roll-calls and chaotic attendance tracking. Designed for academic and corporate classroom environments, it provides dedicated dashboards for instructors and students, automated enrollment via unique join codes, and modular support for multimodal biometric verification (Face & Voice recognition).
-
-Whether running a lecture with hundreds of attendees or managing small lab batches, QuickAttendance offers instant visibility into attendance metrics while maintaining strict data isolation and privacy standards.
+**QuickAttendance** streamlines classroom roll-calls and attendance tracking. It provides dedicated dashboards for teachers and students, automated enrollment via unique 7-character join codes, subject management with per-student attendance summaries, and optional multimodal biometric verification (face & voice recognition).
 
 ---
 
 ## ✨ Key Features
 
 ### 👨‍🏫 Teacher Portal
-- **Subject Administration:** Create courses with automated 7-character collision-resistant join codes.
-- **Roster Management:** View enrolled student profiles and monitor class capacity in real time.
+- **Dashboard Overview:** Live metrics for total subjects, unique students, total enrollments, and sessions held.
+- **Subject Management:**
+  - Create subjects with auto-generated 7-character join codes, clear confirmation banners/toasts, and automatic form reset.
+  - Prominent high-contrast **Subject Code**, **Join Code**, and **Section** badges on each card.
+  - Safe **Delete** popover with confirmation (cascades enrollments, sessions, and attendance records).
+- **Per-Student Attendance Visibility:** Subject cards and the **Records** tab display total students, sessions, present/total marks, average attendance %, and a per-student breakdown table alongside the session log.
 - **Flexible Session Modes:**
-  - ✍️ **Manual Checklist:** Quick per-student toggle with real-time status saving.
-  - 📷 **Face Recognition:** Identifies enrolled students against 128-dimensional facial vector embeddings.
-  - 🎙️ **Voice Recognition:** Speaker identification using acoustic voiceprint embeddings.
-- **Historical Records:** Complete audit logs of past attendance sessions per subject with timestamping.
+  - ✍️ **Manual Checklist:** Per-student toggle with real-time saving.
+  - 📷 **Face Recognition:** Identifies enrolled students against 128-dimensional facial embeddings.
+  - 🎙️ **Voice Recognition:** Speaker identification using 256-dimensional voiceprint embeddings.
 
 ### 🎓 Student Portal
-- **One-Click Enrollment:** Join classes instantly using the teacher's secret subject join code.
-- **Enrolled Classes:** Browse all enrolled courses, instructor details, and sections.
-- **Attendance Insights:** Personal attendance records and session timestamps.
-- **Consent-Driven Biometrics:** Optional profile setup for face and voice biometrics with explicit user consent.
+- **One-Click Enrollment:** Join classes using the teacher's subject join code.
+- **Enrolled Classes:** Browse all enrolled courses and sections.
+- **Attendance History:** Personal attendance records and session timestamps.
+- **Consent-Driven Biometrics:** Capture via camera/microphone or upload photo/WAV samples for face and voice enrollment.
 
 ### 🌐 Companion Landing Site
-- Lightweight Flask-powered landing page located in `landing/` with responsive CSS typography and call-to-action routing into the Streamlit app.
+- Lightweight Flask landing page in `landing/` with responsive CSS typography and a CTA link to the Streamlit app (`STREAMLIT_APP_URL`, defaulting to `http://localhost:8501`).
 
 ---
 
@@ -65,20 +66,20 @@ flowchart TD
     end
 
     subgraph Operations ["Classroom Operations"]
-        TP -->|Create Subject| SC[Auto Join-Code Generator]
+        TP -->|Create / Delete Subject| SC[Auto Join-Code Generator]
         TP -->|Start Session| ATT[Attendance Engine]
         SP -->|Enter Code| ENR[Course Enrollment]
-        SP -->|Upload Sample| BIO[Biometric Enrollment]
+        SP -->|Capture / Upload Sample| BIO[Biometric Enrollment]
     end
 
-    subgraph Verification ["Biometric Pipelines"]
+    subgraph Verification ["Biometric Pipelines (Optional)"]
         ATT -.->|Compare Embedding| FP[Face Pipeline: face_recognition]
         ATT -.->|Compare Embedding| VP[Voice Pipeline: Resemblyzer]
     end
 
-    subgraph Storage ["Cloud Backend (Supabase PostgreSQL)"]
-        DB[(Supabase DB)]
-        DB --- T_AUTH[teacher / students tables]
+    subgraph Storage ["Local SQL Backend (SQLite)"]
+        DB[(data/quickattendance.db)]
+        DB --- T_AUTH[teacher / students]
         DB --- T_SUB[subjects / subject_student]
         DB --- T_ATT[attendance_sessions / attendance]
     end
@@ -93,12 +94,12 @@ flowchart TD
 
 | Component | Technology | Description |
 |---|---|---|
-| **Frontend Framework** | [Streamlit](https://streamlit.io/) | Interactive reactive web UI with custom modern typography |
-| **Backend & Database** | [Supabase](https://supabase.com/) | Cloud PostgreSQL with Row Level Security (RLS) and indexing |
-| **Security & Hashing** | [Bcrypt](https://pypi.org/project/bcrypt/) | Salted password hashing for credentials protection |
-| **Data Manipulation** | [Pandas](https://pandas.pydata.org/) & [Pillow](https://python-pillow.org/) | Roster tables, dataframes, and image handling |
-| **Biometric ML (Optional)** | `face-recognition`, `resemblyzer` | High-dimensional vector embeddings for facial and speaker identification |
-| **Landing Site** | [Flask](https://palletsprojects.com/p/flask/) | Minimal companion landing page |
+| **Frontend Framework** | [Streamlit](https://streamlit.io/) | Reactive web UI with custom styling |
+| **Backend & Database** | [SQLite](https://www.sqlite.org/) | Local SQL database auto-initialized from `sql/schema.sql` |
+| **Security & Hashing** | [Bcrypt](https://pypi.org/project/bcrypt/) | Salted password hashing |
+| **Data & Imaging** | [Pandas](https://pandas.pydata.org/) & [Pillow](https://python-pillow.org/) | Attendance summaries, tables, and image handling |
+| **Biometric ML (Optional)** | `face-recognition`, `resemblyzer`, `soundfile` | 128-d face and 256-d speaker embeddings |
+| **Landing Site** | [Flask](https://palletsprojects.com/p/flask/) | Minimal companion landing site |
 
 ---
 
@@ -107,40 +108,30 @@ flowchart TD
 ```text
 QuickAttendance/
 ├── .streamlit/
-│   ├── config.toml               # Streamlit theme & server options
-│   └── secrets.toml.example      # Template for Supabase credentials (never commit secrets.toml)
-├── landing/                      # Lightweight standalone Flask landing site
-│   ├── app.py
-│   ├── requirements.txt
+│   └── config.toml               # Streamlit theme and server config
+├── landing/                      # Companion Flask landing page
 │   ├── static/css/style.css
-│   └── templates/index.html
+│   ├── templates/index.html
+│   ├── app.py
+│   └── requirements.txt
 ├── sql/
-│   └── schema.sql                # Supabase PostgreSQL DDL schema with RLS policies
+│   └── schema.sql                # SQLite schema definition
 ├── src/
-│   ├── assets/                   # Brand logo and avatar illustrations
-│   │   ├── logo.png
-│   │   ├── student.png
-│   │   └── teacher.png
-│   ├── components/               # Modular UI components (headers, branding)
-│   │   └── header.py
-│   ├── database/                 # Supabase client connector and query helpers
-│   │   ├── config.py
-│   │   └── db.py
-│   ├── pipelines/                # Modular biometric adapters
-│   │   ├── face_pipeline.py      # Face embedding extraction & vector distance check
+│   ├── assets/                   # Logo & portal card graphics
+│   ├── components/header.py      # Branded flex header
+│   ├── database/
+│   │   ├── config.py             # Local SQLite connection & schema auto-init
+│   │   └── db.py                 # Parameterized queries & attendance summaries
+│   ├── pipelines/
+│   │   ├── face_pipeline.py      # Face embedding extraction & comparison
 │   │   └── voice_pipeline.py     # Voice embedding extraction & cosine similarity
-│   ├── screens/                  # Application views
-│   │   ├── auth_screen.py        # Registration and authentication
-│   │   ├── home_screen.py        # Portal selection cards
-│   │   ├── student_screen.py     # Student dashboard & class attendance
-│   │   └── teacher_screen.py     # Teacher management dashboard
-│   └── ui/                       # Typography and base CSS stylesheets
-│       └── base_layout.py
-├── .gitignore                    # Security, virtual environment, and cache ignore rules
-├── app.py                        # Streamlit application entry point
-├── requirements.txt              # Production application dependencies
-├── requirements-ml.txt           # Optional machine learning dependencies
-└── README.md                     # Project documentation
+│   ├── screens/                  # home, auth, teacher, and student views
+│   └── ui/base_layout.py         # Global theme & component CSS
+├── .gitignore
+├── app.py                        # Streamlit entry point
+├── requirements.txt              # Core dependencies
+├── requirements-ml.txt           # Optional ML dependencies
+└── README.md
 ```
 
 ---
@@ -149,7 +140,6 @@ QuickAttendance/
 
 ### Prerequisites
 - **Python 3.10+**
-- Active **Supabase** account
 
 ### 1. Clone the Repository
 ```bash
@@ -179,30 +169,15 @@ python -m pip install -r requirements.txt
 
 ---
 
-## 🗄️ Supabase Configuration
+## 🗄️ Local SQL Database
 
-QuickAttendance uses Supabase PostgreSQL for persistent storage.
+No external database server or API keys are required. On first run, `src/database/config.py` automatically creates `data/quickattendance.db` and applies `sql/schema.sql` (`PRAGMA foreign_keys = ON`, WAL mode):
 
-1. Create a new project at [supabase.com](https://supabase.com).
-2. Open the **SQL Editor** from the Supabase dashboard navigation.
-3. Copy the contents of `sql/schema.sql` and execute the query to generate:
-   - `teacher` & `students` tables
-   - `subjects` & `subject_student` enrollment mappings
-   - `attendance_sessions` & `attendance` audit records
-   - Indices and Row Level Security (RLS) protections
-4. Navigate to **Project Settings → API** to find your **Project URL** and **secret/service_role key**.
-5. Copy the example configuration template:
-   ```powershell
-   Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
-   ```
-6. Edit `.streamlit/secrets.toml` with your real keys:
-   ```toml
-   SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co"
-   SUPABASE_SECRET_KEY = "YOUR_SUPABASE_SERVICE_ROLE_KEY"
-   ```
+- `teacher` & `students` accounts (with optional JSON `face_embedding` / `voice_embedding` columns on `students`)
+- `subjects` & `subject_student` enrollments
+- `attendance_sessions` & `attendance` records
 
-> [!IMPORTANT]
-> `.streamlit/secrets.toml` is ignored in `.gitignore`. **Never commit or share your real Supabase credentials.**
+Set the `QUICKATTENDANCE_DB_PATH` environment variable if you want to store the SQLite file elsewhere. `data/*.db` and `*.db*` files are ignored by `.gitignore` so personal records are never committed.
 
 ---
 
@@ -212,33 +187,34 @@ QuickAttendance uses Supabase PostgreSQL for persistent storage.
 ```powershell
 streamlit run app.py
 ```
-Open your browser at `http://localhost:8501`.
+Open `http://localhost:8501`.
 
 ### (Optional) Enable Face & Voice Recognition
 ```powershell
 python -m pip install -r requirements-ml.txt
 ```
 > [!NOTE]
-> `face-recognition` requires `dlib` (which may require C++ CMake build tools on Windows). The core system operates completely without ML dependencies using manual session marking.
+> On Windows without Visual Studio Build Tools / CMake, install prebuilt wheels instead of compiling `dlib` and `webrtcvad` from source:
+> ```powershell
+> python -m pip install dlib-bin webrtcvad-wheels soundfile face_recognition_models librosa
+> python -m pip install --no-deps face-recognition resemblyzer
+> ```
 
 ### (Optional) Run Companion Landing Page
 ```powershell
 python -m pip install -r landing/requirements.txt
 python landing/app.py
 ```
-Visit `http://localhost:5000` to preview the promotional landing portal.
+Visit `http://localhost:5000`.
 
 ---
 
 ## 🔒 Security & Privacy
 
-- **Data Minimization:** No biometric raw images or audio waveforms are permanently stored; only mathematical vector embeddings are kept when students opt-in.
-- **Informed Consent:** Biometric enrollment tabs explicitly display clear consent notices before any vector capture.
-- **Salted Password Hashing:** Bcrypt encryption protects all teacher and student authentication credentials.
-- **Secure Configuration:** Zero secrets or sensitive keys are hardcoded in the codebase. All connection secrets are consumed via Streamlit's secrets manager.
+- **Local Storage Only:** No API keys, `.env` files, or cloud database credentials are required or committed.
+- **Data Minimization:** Raw images and audio waveforms are not saved; only vector embeddings are stored when a student opts in.
+- **Informed Consent:** Biometric enrollment tabs display explicit consent warnings.
+- **Password Hashing:** Teacher and student passwords are stored as salted bcrypt hashes.
 
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) — feel free to use and adapt it for educational and non-commercial purposes.
+> [!IMPORTANT]
+> Do not use real student biometric data until you have informed consent, secure storage, retention/deletion policies, and tested false-match/false-reject behavior.
