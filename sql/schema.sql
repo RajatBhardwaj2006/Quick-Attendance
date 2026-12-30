@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS subjects (
   name TEXT NOT NULL DEFAULT 'Not Defined',
   section TEXT NOT NULL DEFAULT 'N/A',
   join_code TEXT NOT NULL UNIQUE,
+  class_start_time TEXT NOT NULL DEFAULT '09:00',
+  class_end_time TEXT NOT NULL DEFAULT '10:00',
+  grace_minutes INTEGER NOT NULL DEFAULT 10 CHECK (grace_minutes >= 1),
   teacher_id INTEGER REFERENCES teacher(teacher_id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

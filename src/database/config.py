@@ -32,6 +32,22 @@ def init_db(db_path: Path | None = None) -> Path:
             conn.execute("PRAGMA journal_mode = WAL;")
             conn.execute("PRAGMA foreign_keys = ON;")
             conn.executescript(schema_sql)
+            # Safe additive migrations for existing local SQLite databases.
+            existing_cols = {
+                r[1] for r in conn.execute("PRAGMA table_info(subjects)").fetchall()
+            }
+            if "class_start_time" not in existing_cols:
+                conn.execute(
+                    "ALTER TABLE subjects ADD COLUMN class_start_time TEXT NOT NULL DEFAULT '09:00'"
+                )
+            if "class_end_time" not in existing_cols:
+                conn.execute(
+                    "ALTER TABLE subjects ADD COLUMN class_end_time TEXT NOT NULL DEFAULT '10:00'"
+                )
+            if "grace_minutes" not in existing_cols:
+                conn.execute(
+                    "ALTER TABLE subjects ADD COLUMN grace_minutes INTEGER NOT NULL DEFAULT 10"
+                )
             conn.commit()
         finally:
             conn.close()

@@ -5,8 +5,9 @@ def apply_base_style():
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
     :root{--bg:#F5F7FB;--surface:#fff;--primary:#3157D5;--text:#17233C;--muted:#68758D;--border:#E2E8F0}
     .stApp{background:var(--bg);color:var(--text)}
+    header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stStatusWidget"],#MainMenu,footer{display:none!important;visibility:hidden!important;height:0!important}
     html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
-    .block-container{max-width:1100px;padding-top:2rem;padding-bottom:3rem}
+    .block-container,.stMainBlockContainer{max-width:1100px;padding-top:1.75rem!important;padding-bottom:3rem}
     h1,h2,h3{font-family:'Manrope',sans-serif!important;color:var(--text)!important}
     p,label,.stCaption{color:var(--muted)}
     .brand-row{display:flex;align-items:center;gap:14px}
@@ -31,5 +32,9 @@ def apply_base_style():
     .code-badge.subject-code{background:#F1F5F9;color:#17233C;border:1px solid #CBD5E1}
     .code-badge.join-code{background:#E8EEFF;color:#1E3A8A;border:1.5px solid #3157D5}
     .code-badge.section-tag{background:#fff;color:#475569;border:1px solid #E2E8F0}
+    .code-badge.schedule-tag{background:#F8FAFC;color:#334155;border:1px solid #CBD5E1}
+    .code-badge.window-open{background:#DCFCE7;color:#166534;border:1px solid #86EFAC}
+    .code-badge.window-before{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}
+    .code-badge.window-closed{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
     hr{border-color:var(--border)}
     </style>""",unsafe_allow_html=True)
